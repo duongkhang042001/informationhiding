@@ -1,93 +1,228 @@
-# InformationHiding
+# 🔐 PVD Steganography Tool
 
+A complete implementation of Pixel Value Differencing (PVD) steganography with a user-friendly Streamlit interface and Docker containerization.
 
+## 🌟 Features
 
-## Getting started
+- **Dual PVD Implementations**: 
+  - **Standard PVD**: Traditional range-based algorithm (0-7: 3 bits, 8-15: 3 bits, etc.)
+  - **Custom PVD**: Alternative implementation with different ranges and processing order
+- **Password Protection**: AES encryption for messages using Fernet cryptography
+- **Algorithm Comparison**: Switch between implementations to compare quality and performance
+- **Interactive Web UI**: Beautiful Streamlit interface for easy use
+- **Image Comparison**: Side-by-side view of original and stego images
+- **Difference Heatmap**: Visual representation of pixel modifications
+- **Quality Metrics**: MSE, PSNR, and change percentage calculations
+- **Docker Support**: Ready-to-deploy containerized application
+- **Multiple Formats**: Supports PNG, JPG, JPEG, and BMP images
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🏗️ Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/uit-2025/informationhiding.git
-git branch -M main
-git push -uf origin main
+informationhiding/
+├── pvd_lib.py          # Standard PVD steganography library
+├── pvd_lib_custom.py   # Custom PVD implementation with different algorithm
+├── app.py              # Streamlit web application
+├── requirements.txt    # Python dependencies
+├── Dockerfile          # Docker container configuration
+├── pyproject.toml     # Python project configuration
+└── README.md          # This file
 ```
 
-## Integrate with your tools
+## 🚀 Quick Start with Docker
 
-- [ ] [Set up project integrations](https://gitlab.com/uit-2025/informationhiding/-/settings/integrations)
+### Prerequisites
+- Docker installed on your system
 
-## Collaborate with your team
+### Steps
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+1. **Build the Docker image:**
+   ```bash
+   docker build -t pvd-app .
+   ```
 
-## Test and Deploy
+2. **Run the container:**
+   ```bash
+   docker run -p 8501:8501 pvd-app
+   ```
 
-Use the built-in continuous integration in GitLab.
+3. **Access the application:**
+   Open your web browser and go to: `http://localhost:8501`
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## 💻 Local Development Setup
 
-***
+### Prerequisites
+- Python 3.10 or higher
+- pip package manager
 
-# Editing this README
+### Installation
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd informationhiding
+   ```
 
-## Suggestions for a good README
+2. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+3. **Run the application:**
+   ```bash
+   streamlit run app.py
+   ```
 
-## Name
-Choose a self-explaining name for your project.
+4. **Access the application:**
+   The app will automatically open in your browser at `http://localhost:8501`
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 🎯 How to Use
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Algorithm Selection
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Choose between two PVD implementations in the sidebar:
+- **Standard PVD**: Traditional implementation with R,G,B processing order
+- **Custom PVD**: Alternative algorithm with B,R,G processing and different range table
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Embedding a Message
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+1. **Select Algorithm**: Choose your preferred PVD implementation from the sidebar
+2. **Upload Image**: Click "Choose an image file" and select your cover image (PNG, JPG, JPEG, or BMP)
+3. **Enter Message**: Type your secret message in the text area
+4. **Set Password** (Optional): Enter a password for additional encryption security
+5. **Embed**: Click the "🔒 Embed Message" button
+6. **View Results**: 
+   - Compare original and stego images side by side
+   - See algorithm used and password protection status
+   - Examine the difference heatmap
+   - Check quality metrics (MSE, PSNR, pixels changed)
+7. **Download**: Save the stego image for later extraction
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Extracting a Message
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+1. **Select Algorithm**: Choose the same algorithm that was used for embedding
+2. **Upload Stego Image**: Go to the "Extract Message" tab
+3. **Choose File**: Upload the image containing the hidden message
+4. **Enter Password**: Input the same password used during embedding (if any)
+5. **Extract**: Click "🔓 Extract Message"
+6. **View Result**: The hidden message will be displayed with extraction details
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Password Protection
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- **Encryption**: Uses AES encryption via Fernet (cryptography library)
+- **Key Derivation**: SHA256 hash of password creates encryption key
+- **Security**: Messages are encrypted before embedding, adding extra protection
+- **Compatibility**: Must use same password for embedding and extraction
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## 🔬 Technical Details
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### PVD Algorithm
 
-## License
-For open source projects, say how it is licensed.
+The Pixel Value Differencing technique works by:
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. **Pixel Pairing**: Dividing the image into consecutive pixel pairs
+2. **Difference Calculation**: Computing the absolute difference between pixel values
+3. **Capacity Determination**: Using predefined ranges to determine embedding capacity:
+   - Range 0-7: 3 bits
+   - Range 8-15: 3 bits
+   - Range 16-31: 4 bits
+   - Range 32-63: 5 bits
+   - Range 64-127: 6 bits
+   - Range 128-255: 7 bits
+4. **Message Embedding**: Modifying pixel values to encode secret bits
+5. **Boundary Checking**: Ensuring modified pixels stay within [0, 255] range
+
+### Key Components
+
+- **`pvd_lib.py`**: Standard PVD implementation
+  - Range table: 0-7 (3 bits), 8-15 (3 bits), 16-31 (4 bits), etc.
+  - RGB channel processing order
+  - Password encryption with Fernet
+  - Comprehensive error handling and validation
+
+- **`pvd_lib_custom.py`**: Custom PVD implementation
+  - Different range table: 0-3 (2 bits), 4-11 (3 bits), 12-23 (4 bits), etc.
+  - BGR channel processing order for comparison
+  - Alternative embedding pattern
+  - Same password encryption system
+
+- **`app.py`**: Streamlit web interface
+  - Algorithm selection dropdown
+  - Password input fields for encryption/decryption
+  - Real-time image processing and comparison
+  - Visual analytics and quality metrics
+  - Responsive layout with custom CSS
+
+## 📊 Quality Metrics
+
+ The application provides several metrics to evaluate steganography quality:
+
+- **MSE (Mean Square Error)**: Average squared differences between original and stego images
+- **PSNR (Peak Signal-to-Noise Ratio)**: Quality measure in decibels (higher is better)
+- **Pixels Changed**: Percentage of pixels modified during embedding
+
+## 🐳 Docker Configuration
+
+ The Dockerfile is optimized for production deployment:
+
+- **Base Image**: `python:3.10-slim` for minimal size
+- **System Dependencies**: OpenCV and graphics libraries
+- **Health Check**: Automatic container health monitoring
+- **Environment Variables**: Streamlit configuration for headless operation
+- **Port**: Exposes port 8501 for web access
+
+## 🛠️ Development
+
+### Testing the Library
+
+You can test the PVD library directly:
+
+```bash
+python pvd_lib.py
+```
+
+This will run a simple test with a randomly generated image.
+
+### Dependencies
+
+- **numpy**: Numerical operations and image handling
+- **opencv-python**: Image processing
+- **matplotlib**: Heatmap visualization
+- **streamlit**: Web interface framework
+- **Pillow**: Image format support
+- **cryptography**: Password-based encryption (Fernet)
+
+## 🎨 Screenshots
+
+*Note: Add screenshots of your application here when you have them*
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit issues, feature requests, or pull requests.
+
+### Development Guidelines
+
+1. Follow PEP 8 style guidelines
+2. Add comments for complex algorithms
+3. Include error handling for edge cases
+4. Test your changes thoroughly
+
+## 📝 License
+
+This project is open source. Please check the license file for details.
+
+## 🎓 Educational Purpose
+
+This project is designed for educational purposes to demonstrate:
+- Steganography concepts and implementation
+- Modern Python web application development
+- Docker containerization
+- Image processing techniques
+
+## ⚠️ Disclaimer
+
+This tool is for educational and research purposes. Please ensure you comply with all applicable laws and regulations when using steganography techniques.
+
+---
+
+**Made with ❤️ using Python, Streamlit, and Docker**
