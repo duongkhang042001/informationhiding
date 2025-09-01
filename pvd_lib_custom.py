@@ -84,7 +84,7 @@ class CustomPVDSteganography:
         Convert string message to binary representation
         """
         # Add delimiter to mark end of message
-        message += '\\0'
+        message += '\0'
         binary = ''.join(format(ord(char), '08b') for char in message)
         return binary
     
@@ -175,23 +175,13 @@ class CustomPVDSteganography:
                         # Calculate new difference using custom formula
                         new_diff = lower_bound + secret_value
                         
-                        # Custom embedding strategy - alternate which pixel to modify
-                        if (row + col) % 2 == 0:
-                            # Modify first pixel
-                            if pixel1 >= pixel2:
-                                new_pixel1 = pixel2 + new_diff
-                                new_pixel2 = pixel2
-                            else:
-                                new_pixel2 = pixel1 + new_diff
-                                new_pixel1 = pixel1
+                        # Simplified embedding strategy - consistent with extraction
+                        if pixel1 >= pixel2:
+                            new_pixel1 = pixel2 + new_diff
+                            new_pixel2 = pixel2
                         else:
-                            # Modify second pixel (different strategy)
-                            if pixel2 >= pixel1:
-                                new_pixel2 = pixel1 + new_diff
-                                new_pixel1 = pixel1
-                            else:
-                                new_pixel1 = pixel2 + new_diff
-                                new_pixel2 = pixel2
+                            new_pixel2 = pixel1 + new_diff
+                            new_pixel1 = pixel1
                         
                         # Ensure pixel values are within valid range [0, 255]
                         new_pixel1 = max(0, min(255, new_pixel1))
@@ -222,15 +212,13 @@ class CustomPVDSteganography:
                         lower_bound, upper_bound = self._get_range_bounds(original_diff)
                         new_diff = lower_bound + secret_value
                         
+                        # Use same logic as even rows for consistency
                         if pixel1 >= pixel2:
                             new_pixel1 = pixel2 + new_diff
                             new_pixel2 = pixel2
                         else:
                             new_pixel2 = pixel1 + new_diff
                             new_pixel1 = pixel1
-                        
-                        new_pixel1 = max(0, min(255, new_pixel1))
-                        new_pixel2 = max(0, min(255, new_pixel2))
                         
                         stego_image[row, col, channel] = new_pixel1
                         stego_image[row, col + 1, channel] = new_pixel2
@@ -265,10 +253,10 @@ class CustomPVDSteganography:
         if password.strip():
             print("Using password decryption")
         
-        # Process channels in same order as embedding
-        for channel in [2, 0, 1]:  # B, R, G order
-            # Process rows in same pattern as embedding
-            for row in range(0, height, 2):  # Even rows first
+        # Process channels in same order as embedding: B, R, G order
+        for channel in [2, 0, 1]:
+            # Process even rows first (same as embedding)
+            for row in range(0, height, 2):
                 for col in range(0, width - 1, 2):
                     pixel1 = int(image[row, col, channel])
                     pixel2 = int(image[row, col + 1, channel])
@@ -278,20 +266,28 @@ class CustomPVDSteganography:
                     if capacity > 0:
                         lower_bound, upper_bound = self._get_range_bounds(current_diff)
                         hidden_value = current_diff - lower_bound
+                        
+                        # Ensure we don't extract more than the capacity allows
+                        max_value = (1 << capacity) - 1
+                        hidden_value = min(hidden_value, max_value)
+                        
                         hidden_bits = format(hidden_value, f'0{capacity}b')
                         extracted_bits += hidden_bits
                         
                         # Check for end delimiter
                         if len(extracted_bits) >= 8 and len(extracted_bits) % 8 == 0:
                             decoded = self._bits_to_string(extracted_bits)
-                            if '\\0' in decoded:
-                                encrypted_message = decoded.split('\\0')[0]
+                            if '\0' in decoded:
+                                encrypted_message = decoded.split('\0')[0]
                                 try:
                                     return self._decrypt_message(encrypted_message, password)
                                 except ValueError as e:
-                                    raise ValueError(f"Extraction failed: {str(e)}")
+                                    if password.strip():
+                                        raise ValueError(f"Extraction failed: {str(e)}")
+                                    else:
+                                        return encrypted_message
             
-            # Process odd rows
+            # Process odd rows (same as embedding)
             for row in range(1, height, 2):
                 for col in range(0, width - 1, 2):
                     pixel1 = int(image[row, col, channel])
@@ -302,25 +298,36 @@ class CustomPVDSteganography:
                     if capacity > 0:
                         lower_bound, upper_bound = self._get_range_bounds(current_diff)
                         hidden_value = current_diff - lower_bound
+                        
+                        # Ensure we don't extract more than the capacity allows
+                        max_value = (1 << capacity) - 1
+                        hidden_value = min(hidden_value, max_value)
+                        
                         hidden_bits = format(hidden_value, f'0{capacity}b')
                         extracted_bits += hidden_bits
                         
                         if len(extracted_bits) >= 8 and len(extracted_bits) % 8 == 0:
                             decoded = self._bits_to_string(extracted_bits)
-                            if '\\0' in decoded:
-                                encrypted_message = decoded.split('\\0')[0]
+                            if '\0' in decoded:
+                                encrypted_message = decoded.split('\0')[0]
                                 try:
                                     return self._decrypt_message(encrypted_message, password)
                                 except ValueError as e:
-                                    raise ValueError(f"Extraction failed: {str(e)}")
+                                    if password.strip():
+                                        raise ValueError(f"Extraction failed: {str(e)}")
+                                    else:
+                                        return encrypted_message
         
         # Final attempt
         decoded = self._bits_to_string(extracted_bits)
-        if '\\0' in decoded:
-            encrypted_message = decoded.split('\\0')[0]
-            return self._decrypt_message(encrypted_message, password)
+        if '\0' in decoded:
+            encrypted_message = decoded.split('\0')[0]
+            try:
+                return self._decrypt_message(encrypted_message, password)
+            except ValueError:
+                return encrypted_message
         
-        return ""
+        return self._bits_to_string(extracted_bits)
 
 
 # Convenience functions for easy usage

@@ -136,15 +136,8 @@ def main():
     # Header
     st.markdown('<div class="main-header">🔐 PVD Steganography Tool</div>', unsafe_allow_html=True)
     
-    # Sidebar with information and algorithm selection
+    # Sidebar with information
     with st.sidebar:
-        st.markdown("### 🔧 Algorithm Selection")
-        algorithm = st.selectbox(
-            "Choose PVD Algorithm:",
-            ["Standard PVD", "Custom PVD"],
-            help="Compare different PVD implementations"
-        )
-        
         st.markdown("### 📋 About PVD Steganography")
         st.markdown("""
         **Pixel Value Differencing (PVD)** is a steganographic technique that:
@@ -160,7 +153,7 @@ def main():
         3. Determines embedding capacity based on difference range
         4. Modifies pixel values to embed secret bits
         
-        **Current Algorithm:** {algorithm}
+        **Available Algorithms:**
         
         **Standard PVD:**
         - Range: 0-7 (3 bits), 8-15 (3 bits), 16-31 (4 bits), etc.
@@ -201,6 +194,22 @@ def main():
                     st.markdown("**📸 Original Image**")
                     st.image(original_image, caption=f"Size: {original_image.shape[1]}×{original_image.shape[0]} pixels")
                 
+                # Algorithm selection for embedding
+                st.markdown("### ⚙️ Algorithm Selection")
+                col1, col2 = st.columns(2)
+                with col1:
+                    embed_algorithm = st.selectbox(
+                        "Choose PVD Algorithm:",
+                        ["Standard PVD", "Custom PVD"],
+                        help="Select which PVD implementation to use for embedding",
+                        key="embed_algorithm_select"
+                    )
+                with col2:
+                    if embed_algorithm == "Standard PVD":
+                        st.info("📊 **Standard PVD**\n\n- Range: 0-7 (3 bits), 8-15 (3 bits), etc.\n- RGB channel order\n- Traditional implementation")
+                    else:
+                        st.info("🔧 **Custom PVD**\n\n- Range: 0-3 (2 bits), 4-11 (3 bits), etc.\n- BGR channel order\n- Alternative algorithm")
+                
                 # Message input
                 st.markdown("### 💬 Secret Message")
                 secret_message = st.text_area(
@@ -222,10 +231,10 @@ def main():
                 # Embed button
                 if st.button("🔒 Embed Message", type="primary", use_container_width=True):
                     if secret_message.strip():
-                        with st.spinner(f"Embedding message using {algorithm}... This may take a moment."):
+                        with st.spinner(f"Embedding message using {embed_algorithm}... This may take a moment."):
                             try:
                                 # Choose algorithm and embed the message
-                                if algorithm == "Standard PVD":
+                                if embed_algorithm == "Standard PVD":
                                     stego_image = embed_message(original_image, secret_message, password)
                                 else:  # Custom PVD
                                     stego_image = embed_message_custom(original_image, secret_message, password)
@@ -234,10 +243,10 @@ def main():
                                 st.session_state['original_image'] = original_image
                                 st.session_state['stego_image'] = stego_image
                                 st.session_state['embedded_message'] = secret_message
-                                st.session_state['algorithm_used'] = algorithm
+                                st.session_state['algorithm_used'] = embed_algorithm
                                 st.session_state['password_used'] = bool(password.strip())
                                 
-                                success_msg = f"✅ Message embedded successfully using {algorithm}!"
+                                success_msg = f"✅ Message embedded successfully using {embed_algorithm}!"
                                 if password.strip():
                                     success_msg += " 🔒 (Password protected)"
                                 st.success(success_msg)
@@ -328,6 +337,7 @@ def main():
         st.markdown('<div class="section-header">🔓 Extract Hidden Message</div>', unsafe_allow_html=True)
         
         # Algorithm selection and password for extraction
+        st.markdown("### ⚙️ Extraction Settings")
         col1, col2 = st.columns(2)
         with col1:
             extract_algorithm = st.selectbox(
@@ -345,6 +355,12 @@ def main():
                 help="Password must match the one used during embedding",
                 key="extract_password"
             )
+        
+        # Information about selected algorithm
+        if extract_algorithm == "Standard PVD":
+            st.info("📊 **Standard PVD Extraction**: RGB channel order, traditional range table")
+        else:
+            st.info("🔧 **Custom PVD Extraction**: BGR channel order, alternative range table")
         
         # File uploader for stego image
         stego_uploaded_file = st.file_uploader(
