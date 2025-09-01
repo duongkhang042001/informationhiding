@@ -116,6 +116,7 @@ def main():
         padding-bottom: 10px;
     }
     .info-box {
+        color: blue;
         background: linear-gradient(135deg, #EBF5FB 0%, #D6EAF8 100%);
         padding: 1.5rem;
         border-radius: 15px;
@@ -124,6 +125,7 @@ def main():
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
     .success-box {
+        color: blue;
         background: linear-gradient(135deg, #E8F8F5 0%, #D1F2EB 100%);
         padding: 1.5rem;
         border-radius: 15px;
