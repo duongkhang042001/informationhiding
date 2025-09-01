@@ -210,7 +210,7 @@ def main():
             """)
     
     # Sidebar with information
-    with st.sidebar:
+    # with st.sidebar:
         st.markdown("### 📋 Giới thiệu về PVD Steganography")
         st.markdown("""
         **Pixel Value Differencing (PVD)** là kỹ thuật steganography cho phép:
