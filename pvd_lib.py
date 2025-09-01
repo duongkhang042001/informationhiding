@@ -194,7 +194,7 @@ class PVDSteganography:
                         bits_to_embed = min(capacity, message_length - bit_index)
                         secret_bits = binary_message[bit_index:bit_index + bits_to_embed]
                         
-                        # Pad to full capacity with zeros
+                        # Pad to full capacity with zeros for consistent extraction
                         secret_bits_padded = secret_bits.ljust(capacity, '0')
                         secret_value = int(secret_bits_padded, 2)
                         
@@ -278,26 +278,34 @@ class PVDSteganography:
                         hidden_bits = format(hidden_value, f'0{capacity}b')
                         extracted_bits += hidden_bits
                         
-                        # Check for end delimiter after every complete byte
-                        if len(extracted_bits) >= 8 and len(extracted_bits) % 8 == 0:
-                            # Try to decode and check for null terminator
-                            decoded = self._bits_to_string(extracted_bits)
-                            if decoded and '\0' in decoded:
-                                encrypted_message = decoded.split('\0')[0]
-                                try:
-                                    return self._decrypt_message(encrypted_message, password)
-                                except ValueError as e:
-                                    if password.strip():
-                                        raise ValueError(f"Extraction failed: {str(e)}")
-                                    else:
-                                        return encrypted_message
+                        # Check for end delimiter every 8 bits
+                        while len(extracted_bits) >= 8:
+                            # Take chunks of 8 bits
+                            if len(extracted_bits) % 8 == 0:
+                                decoded = self._bits_to_string(extracted_bits)
+                                if decoded and '\0' in decoded:
+                                    encrypted_message = decoded.split('\0')[0]
+                                    try:
+                                        if password.strip():
+                                            return self._decrypt_message(encrypted_message, password)
+                                        else:
+                                            return encrypted_message
+                                    except ValueError as e:
+                                        if password.strip():
+                                            raise ValueError(f"Extraction failed: {str(e)}")
+                                        else:
+                                            return encrypted_message
+                            break
         
         # Final attempt to decode if no null terminator found
         decoded = self._bits_to_string(extracted_bits)
         if decoded and '\0' in decoded:
             encrypted_message = decoded.split('\0')[0]
             try:
-                return self._decrypt_message(encrypted_message, password)
+                if password.strip():
+                    return self._decrypt_message(encrypted_message, password)
+                else:
+                    return encrypted_message
             except ValueError:
                 return encrypted_message
         return self._bits_to_string(extracted_bits)

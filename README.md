@@ -29,10 +29,60 @@ informationhiding/
 └── README.md          # This file
 ```
 
-## 🚀 Quick Start with Docker
+## ⚡ Quick Commands
+
+### For Docker Users
+```bash
+# Complete setup and run
+docker build -t pvd-app . && docker run -d --name pvd-steganography -p 8501:8501 pvd-app
+
+# Check if running
+docker ps
+
+# View application logs
+docker logs pvd-steganography
+
+# Stop and remove
+docker stop pvd-steganography && docker rm pvd-steganography
+```
+
+### For Local Development
+```bash
+# Quick setup
+git clone https://gitlab.com/uit-2025/informationhiding.git
+cd informationhiding
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+### Testing
+```bash
+# Test PVD libraries
+python pvd_lib.py
+python pvd_lib_custom.py
+
+# Run with specific port
+streamlit run app.py --server.port 8502
+```
+
+## 🔥 Common Issues and Solutions
+
+| Problem | Solution |
+|---------|----------|
+| Port 8501 already in use | Use `--server.port 8502` or stop other Streamlit apps |
+| Docker build fails | Check Docker is running and you have internet connection |
+| OpenCV import error | Install with `pip install opencv-python-headless` |
+| Permission denied | Use `sudo` on Linux or run as administrator on Windows |
+| Module not found | Activate virtual environment and reinstall requirements |
+| Application won't start | Check Python version is 3.10+ with `python --version` |
+
+## 🚀 Quick Start with Docker (Recommended)
 
 ### Prerequisites
 - Docker installed on your system
+- Port 8501 available on your machine
 
 ### Steps
 
@@ -45,36 +95,115 @@ informationhiding/
    ```bash
    docker run -p 8501:8501 pvd-app
    ```
+   
+   **Alternative with custom name:**
+   ```bash
+   docker run -d --name pvd-steganography -p 8501:8501 pvd-app
+   ```
 
 3. **Access the application:**
    Open your web browser and go to: `http://localhost:8501`
+
+### Container Management
+
+**Stop the container:**
+```bash
+docker stop pvd-steganography
+```
+
+**Start existing container:**
+```bash
+docker start pvd-steganography
+```
+
+**Remove container:**
+```bash
+docker rm pvd-steganography
+```
+
+**View logs:**
+```bash
+docker logs pvd-steganography
+```
+
+**Update and rebuild:**
+```bash
+# Stop current container
+docker stop $(docker ps -q --filter ancestor=pvd-app) 2>/dev/null || true
+
+# Rebuild image
+docker build -t pvd-app .
+
+# Run new container
+docker run -d --name pvd-steganography -p 8501:8501 pvd-app
+```
 
 ## 💻 Local Development Setup
 
 ### Prerequisites
 - Python 3.10 or higher
 - pip package manager
+- Git (for cloning)
 
 ### Installation
 
 1. **Clone the repository:**
    ```bash
-   git clone <repository-url>
+   git clone https://gitlab.com/uit-2025/informationhiding.git
    cd informationhiding
    ```
 
-2. **Install dependencies:**
+2. **Create virtual environment (recommended):**
    ```bash
+   python -m venv venv
+   
+   # On Windows:
+   venv\Scripts\activate
+   
+   # On macOS/Linux:
+   source venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install --upgrade pip
    pip install -r requirements.txt
    ```
 
-3. **Run the application:**
+4. **Run the application:**
    ```bash
    streamlit run app.py
    ```
 
-4. **Access the application:**
+5. **Access the application:**
    The app will automatically open in your browser at `http://localhost:8501`
+   
+   If it doesn't open automatically, manually navigate to: `http://localhost:8501`
+
+### Troubleshooting
+
+**Port already in use:**
+```bash
+streamlit run app.py --server.port 8502
+```
+
+**OpenCV installation issues:**
+```bash
+pip install opencv-python-headless
+```
+
+**Permission issues (Linux/macOS):**
+```bash
+sudo apt-get update && sudo apt-get install python3-dev
+# or on macOS:
+brew install python@3.10
+```
+
+**Test the installation:**
+```bash
+python pvd_lib.py  # Test standard PVD
+python pvd_lib_custom.py  # Test custom PVD
+```
 
 ## 🎯 How to Use
 

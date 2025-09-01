@@ -166,7 +166,7 @@ class CustomPVDSteganography:
                         bits_to_embed = min(capacity, message_length - bit_index)
                         secret_bits = binary_message[bit_index:bit_index + bits_to_embed]
                         
-                        # Convert secret bits to integer
+                        # Convert secret bits to integer (no padding)
                         secret_value = int(secret_bits, 2) if secret_bits else 0
                         
                         # Get range bounds
@@ -280,7 +280,10 @@ class CustomPVDSteganography:
                             if '\0' in decoded:
                                 encrypted_message = decoded.split('\0')[0]
                                 try:
-                                    return self._decrypt_message(encrypted_message, password)
+                                    if password.strip():
+                                        return self._decrypt_message(encrypted_message, password)
+                                    else:
+                                        return encrypted_message
                                 except ValueError as e:
                                     if password.strip():
                                         raise ValueError(f"Extraction failed: {str(e)}")
@@ -311,7 +314,10 @@ class CustomPVDSteganography:
                             if '\0' in decoded:
                                 encrypted_message = decoded.split('\0')[0]
                                 try:
-                                    return self._decrypt_message(encrypted_message, password)
+                                    if password.strip():
+                                        return self._decrypt_message(encrypted_message, password)
+                                    else:
+                                        return encrypted_message
                                 except ValueError as e:
                                     if password.strip():
                                         raise ValueError(f"Extraction failed: {str(e)}")
@@ -323,7 +329,10 @@ class CustomPVDSteganography:
         if '\0' in decoded:
             encrypted_message = decoded.split('\0')[0]
             try:
-                return self._decrypt_message(encrypted_message, password)
+                if password.strip():
+                    return self._decrypt_message(encrypted_message, password)
+                else:
+                    return encrypted_message
             except ValueError:
                 return encrypted_message
         
