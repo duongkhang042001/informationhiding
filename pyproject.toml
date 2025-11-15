@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pvd-stego"
+version = "0.1.0"
+description = "Pixel Value Differencing steganography library with Streamlit UI"
+authors = [{name = "PVD Stego Team", email = "team@pvd-stego.com"}]
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Security :: Cryptography",
+]
+dependencies = [
+    "numpy>=1.21.0",
+    "Pillow>=9.0.0",
+    "streamlit>=1.28.0",
+    "click>=8.0.0",
+    "matplotlib>=3.5.0",
+    "seaborn>=0.11.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=22.0.0",
+    "flake8>=5.0.0",
+    "mypy>=1.0.0",
+]
+
+[project.scripts]
+pvd-embed = "pvd_stego.cli:embed_command"
+pvd-extract = "pvd_stego.cli:extract_command"
+pvd-info = "pvd_stego.cli:info_command"
+
+[project.urls]
+Homepage = "https://github.com/example/pvd-stego"
+Repository = "https://github.com/example/pvd-stego"
+Documentation = "https://pvd-stego.readthedocs.io"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --cov=pvd_stego --cov-report=term-missing"
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true

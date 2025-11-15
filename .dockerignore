@@ -1,0 +1,25 @@
+# Ignore version control
+.git
+.gitignore
+
+# Ignore Python virtual environments
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore node_modules except in ui directory
+node_modules/
+!ui/node_modules/
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore IDE files
+.vscode/
+.idea/
+
+# Don't ignore ui directory and its contents
+!ui/

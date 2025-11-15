@@ -1,0 +1,29 @@
+services:
+    # Backend API service
+    api:
+        build:
+            context: .
+            dockerfile: Dockerfile.api
+        ports:
+            - "14444:8000"
+        environment:
+            - PYTHONUNBUFFERED=1
+        volumes:
+            - ./:/app
+        networks:
+            - pvd-network
+
+    # Frontend UI service
+    ui:
+        build:
+            context: .
+            dockerfile: Dockerfile.ui
+        ports:
+            - "4444:80"
+        networks:
+            - pvd-network
+
+networks:
+    pvd-network:
+        name: pvd-steganography
+        driver: bridge
